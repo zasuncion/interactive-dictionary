@@ -47,7 +47,11 @@ void free_dictionary(struct dictionary *dict)
 
 void print_dictionary(struct dictionary *dict)
 {
-    /* TODO */
+    struct dict_entry *current = dict->list;
+    while (current != NULL) {
+            print_word(current);
+            current = current->next;
+    }
 }
 
 void print_word_list(struct dictionary *dict)
