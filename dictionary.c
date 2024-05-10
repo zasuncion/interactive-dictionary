@@ -11,15 +11,27 @@
 struct dict_entry *new_entry(const char *word, const char *definition)
 {
     if (strlen(word) > MAXWORDLEN) {
-            printf("Warning: dropping %s\n", word);
+        printf("Warning: dropping %s\n", word);
+        return NULL;
     }
-    dict->size;
-    return NULL; // remove this line when you start implementing
+    struct dict_entry *new_one = malloc(sizeof(struct dict_entry));
+    strncpy(new_one->word, word, MAXWORDLEN);
+    new_one->word[MAXWORDLEN] = '\0';
+
+    size_t len = strlen(definition);
+    new_one->definition = malloc((len * sizeof(char)) + 1);
+    strncpy(new_one->definition, definition, len);
+    new_one->definition[len] = '\0';
+
+    return new_one;
 }
 
 void free_entry(struct dict_entry *entry)
 {
-    /* TODO */
+   free(entry->definition);
+   entry->definition = NULL;
+   free(entry);
+   entry = NULL;
 }
 
 void dict_insert_sorted(struct dictionary *dict, struct dict_entry *entry)
@@ -27,28 +39,48 @@ void dict_insert_sorted(struct dictionary *dict, struct dict_entry *entry)
     if (dict->list == NULL) {
             entry->next = NULL;
             dict->list = entry;
+            dict->size++;
     }
     else {
             struct dict_entry *current = dict->list;
+            struct dict_entry *prev = NULL;
             while (current->next != NULL 
                     && strcmp(entry->word, current->next->word) > 0) {
+                    prev = current;
                     current = current->next;
             }
-            entry->next = current->next;
-            current->next = entry;
+            if (prev == NULL) {
+                    entry->next = dict->list;
+                    dict->list = entry;
+                    dict->size++;
+            }
+            else {
+                    entry->next = current->next;
+                    current->next = entry;
+                    dict->size++;
+            }
     }
 }
 
 void dict_remove_word(struct dictionary *dict, const char *word)
 {
     struct dict_entry *found = dict_lookup(dict,word);
+    if (found == NULL) {
+            return;
+    }
+    if (dict->list == found) {
+            dict->list = found->next;
+            return;
+    }
     struct dict_entry *current = dict->list;
     while (current->next != found) {
             current = current->next;
     }
     current->next = found->next;
     free_entry(found);
+    dict->size--;
 }
+
 struct dict_entry *dict_lookup(struct dictionary *dict, const char *word)
 {
     struct dict_entry *current = dict->list;
@@ -63,7 +95,14 @@ struct dict_entry *dict_lookup(struct dictionary *dict, const char *word)
 
 void free_dictionary(struct dictionary *dict)
 {
-    /* TODO */
+    struct dict_entry *current = dict->list;
+    struct dict_entry *temp;
+    while (current != NULL) {
+            temp = current->next;
+            free_entry(current);
+            current = temp;
+    }
+    free(dict);
 }
 
 void print_dictionary(struct dictionary *dict)
@@ -87,7 +126,7 @@ void print_word_list(struct dictionary *dict)
 void print_word(struct dict_entry *entry)
 {
     printf("%s\n", entry->word);
-    printf("  %s\n", entry->definition);
+    printf("  %s\n\n", entry->definition);
 }
 
 struct dictionary *load_dictionary(const char *filename)
