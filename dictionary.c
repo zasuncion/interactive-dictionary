@@ -10,7 +10,13 @@
 
 struct dict_entry *new_entry(const char *word, const char *definition)
 {
-    /* TODO */
+    if (strlen(word) > MAXWORDLEN) {
+            printf("Warning: dropping %s"\n, word);
+    }
+    if (list->next == NULL) {
+
+    }
+    size++;
     return NULL; // remove this line when you start implementing
 }
 
@@ -46,7 +52,11 @@ void print_dictionary(struct dictionary *dict)
 
 void print_word_list(struct dictionary *dict)
 {
-    /* TODO */
+   struct dict_entry *current = dict->list;     
+   while (current != NULL) {
+           printf("%s\n", current->word);
+           current = current->next;
+   }
 }
 
 void print_word(struct dict_entry *entry)
