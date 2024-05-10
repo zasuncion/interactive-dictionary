@@ -36,8 +36,14 @@ void dict_remove_word(struct dictionary *dict, const char *word)
 }
 struct dict_entry *dict_lookup(struct dictionary *dict, const char *word)
 {
-    /* TODO */
-    return NULL; // remove this line when you start implementing
+    struct dict_entry *current = dict->list;
+    while (current != NULL) {
+            if (strcmp(current->word, word) == 0) {
+                    return current;
+            }
+            current = current->next;
+    }
+    return NULL; 
 }
 
 void free_dictionary(struct dictionary *dict)
