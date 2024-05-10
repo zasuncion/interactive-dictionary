@@ -61,7 +61,8 @@ void print_word_list(struct dictionary *dict)
 
 void print_word(struct dict_entry *entry)
 {
-    /* TODO */
+    printf("%s\n", entry->word);
+    printf("  %s\n", entry->definition);
 }
 
 struct dictionary *load_dictionary(const char *filename)
