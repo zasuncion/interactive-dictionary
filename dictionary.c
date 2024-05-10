@@ -70,6 +70,8 @@ void dict_remove_word(struct dictionary *dict, const char *word)
     }
     if (dict->list == found) {
             dict->list = found->next;
+            free_entry(found);
+            dict->size--;
             return;
     }
     struct dict_entry *current = dict->list;
@@ -95,14 +97,13 @@ struct dict_entry *dict_lookup(struct dictionary *dict, const char *word)
 
 void free_dictionary(struct dictionary *dict)
 {
-    struct dict_entry *current = dict->list;
-    struct dict_entry *temp;
-    while (current != NULL) {
-            temp = current->next;
-            free_entry(current);
-            current = temp;
-    }
-    free(dict);
+        struct dict_entry *current = dict->list;
+        while (current != NULL) {
+            struct dict_entry *temp = current;
+            current = current->next;
+            free_entry(temp); // Free memory for current entry
+        }
+        free(dict); // Free memory for dictionary structure
 }
 
 void print_dictionary(struct dictionary *dict)
