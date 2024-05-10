@@ -111,6 +111,7 @@ void print_dictionary(struct dictionary *dict)
     struct dict_entry *current = dict->list;
     while (current != NULL) {
             print_word(current);
+            printf("\n");
             current = current->next;
     }
 }
@@ -127,7 +128,7 @@ void print_word_list(struct dictionary *dict)
 void print_word(struct dict_entry *entry)
 {
     printf("%s\n", entry->word);
-    printf("  %s\n\n", entry->definition);
+    printf("  %s\n", entry->definition);
 }
 
 struct dictionary *load_dictionary(const char *filename)
